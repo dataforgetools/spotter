@@ -21,7 +21,7 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "windows": { "nsis": { "compression": "zlib" } },
+    "windows": { "nsis": { "compression": "zlib", "installerHooks": "installer-hooks.nsh" } },
     "resources": {
       "runtime/*": "runtime/",
       "bin/*": "bin/",
@@ -31,6 +31,7 @@
       "../../RT-DETR/rtdetrv2_pytorch/tools/export_onnx.py": "trainer/tools/export_onnx.py",
       "../../licenses/*": "licenses/",
       "../../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../../LICENSE": "LICENSE.txt",
       "../../models/*.onnx": "models/",
       "../../models/open/*": "models/open/"
     },

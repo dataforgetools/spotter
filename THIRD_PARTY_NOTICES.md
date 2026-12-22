@@ -1,6 +1,8 @@
 # Third-party notices
 
-Spotter ships the components below. Their licence texts are in the folders named here.
+Spotter's own code is AGPL-3.0 (`LICENSE`); its source is at https://github.com/dataforgetools/spotter.
+The Rust and JavaScript libraries built into it are listed, with their licences, in
+`licenses/LIBRARIES.txt`. Spotter also ships the components below. Their licence texts are in the folders named here.
 
 ## FFmpeg (LGPL v3)
 

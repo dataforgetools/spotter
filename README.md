@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/logo.svg" alt="Spotter logo" width="128">
+</p>
+
 <h1 align="center">Spotter</h1>
 
 <p align="center">
@@ -13,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/dataforgetools/spotter/releases/latest">Download</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#build">Build</a> ·
   <a href="#train-your-own-model">Train a model</a> ·
@@ -158,9 +163,13 @@ This is not real time on this hardware: at 5 fps sampling with model S, a minute
 - Windows 10/11
 - The installer you build includes ffmpeg, the Visual C++ runtime, ONNX Runtime and the models
 
-## Build
+## Download
 
-There is no ready-made download yet, so build the app from source.
+**[Get the installer from the latest release](https://github.com/dataforgetools/spotter/releases/latest)**
+(Windows 10 and 11, about 1.2 GB, models included). It is not code-signed, so Windows SmartScreen
+warns about an unknown publisher: choose **More info → Run anyway** if you trust it.
+
+## Build
 
 Needs Rust, Node with pnpm, Python 3.11 with [uv](https://docs.astral.sh/uv/), and `cargo install tauri-cli`.
 

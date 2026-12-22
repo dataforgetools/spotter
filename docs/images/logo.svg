@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Spotter logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#232b3a"/>
+      <stop offset="1" stop-color="#0f1218"/>
+    </linearGradient>
+    <linearGradient id="box" gradientUnits="userSpaceOnUse" x1="96" y1="96" x2="416" y2="416">
+      <stop offset="0" stop-color="#7cc4ff"/>
+      <stop offset="1" stop-color="#2f7ff0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- the corners of a detection box -->
+  <g fill="none" stroke="url(#box)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M104 184V132a28 28 0 0 1 28-28h52"/>
+    <path d="M328 104h52a28 28 0 0 1 28 28v52"/>
+    <path d="M408 328v52a28 28 0 0 1-28 28h-52"/>
+    <path d="M184 408h-52a28 28 0 0 1-28-28v-52"/>
+  </g>
+  <!-- an eye on what was found -->
+  <path d="M132 256c32-56 76-84 124-84s92 28 124 84c-32 56-76 84-124 84s-92-28-124-84z" fill="none" stroke="#f4f7fb" stroke-width="22" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="46" fill="#ffc341"/>
+  <circle cx="272" cy="240" r="13" fill="#fff6dc"/>
+</svg>
