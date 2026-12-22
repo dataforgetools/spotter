@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Spotter results",
+  "description": "Output of `spotter detect` ({\"results\": [...]}), or a single result as saved by the window or `spotter export --out file.json`. With --summary, each result has `classes` in place of `frames`.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["results"],
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/result" }, { "$ref": "#/$defs/summary" }, { "$ref": "#/$defs/failure" }] }
+        }
+      }
+    },
+    { "$ref": "#/$defs/result" }
+  ],
+  "$defs": {
+    "header": {
+      "type": "object",
+      "required": ["source", "width", "height", "model", "device"],
+      "properties": {
+        "source": { "type": "string", "description": "Path of the analysed file" },
+        "width": { "type": "integer", "description": "Display width in pixels" },
+        "height": { "type": "integer", "description": "Display height in pixels" },
+        "model": { "type": "string" },
+        "device": { "enum": ["gpu", "cpu"], "description": "The device that actually ran the model" },
+        "sampleFps": { "type": "number", "description": "Frames analysed per second of video; 0 for images and every frame" },
+        "partial": { "type": "boolean", "description": "Cancelled before the end" },
+        "start": { "type": "number", "description": "Analysed from this second; absent for the start" },
+        "end": { "type": "number", "description": "Analysed up to this second; absent for the end" },
+        "threshold": { "type": "number", "description": "Detections below this score were left out" },
+        "box_format": { "type": "string" }
+      }
+    },
+    "result": {
+      "allOf": [{ "$ref": "#/$defs/header" }],
+      "type": "object",
+      "required": ["frames"],
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["time", "detections"],
+            "properties": {
+              "time": { "type": "number", "description": "Seconds from the start; 0 for an image" },
+              "detections": { "type": "array", "items": { "$ref": "#/$defs/detection" } }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "allOf": [{ "$ref": "#/$defs/header" }],
+      "type": "object",
+      "required": ["classes", "frames_analysed"],
+      "properties": {
+        "frames_analysed": { "type": "integer" },
+        "classes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "max_in_frame", "frames", "ranges"],
+            "properties": {
+              "label": { "type": "string" },
+              "max_in_frame": { "type": "integer", "description": "Most seen in any one frame" },
+              "unique": { "type": "integer", "description": "Distinct tracked objects in a video; an estimate. Absent for images" },
+              "frames": { "type": "integer", "description": "Analysed frames containing the class" },
+              "ranges": {
+                "type": "array",
+                "description": "[first, last] times in seconds of each unbroken run",
+                "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "required": ["source", "error"],
+      "properties": { "source": { "type": "string" }, "error": { "type": "string" } }
+    },
+    "detection": {
+      "type": "object",
+      "required": ["label", "class_id", "score", "box"],
+      "properties": {
+        "label": { "type": "string" },
+        "class_id": { "type": "integer" },
+        "track_id": { "type": "integer", "description": "The same object across video frames" },
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "box": {
+          "type": "array",
+          "description": "x1, y1, x2, y2 in source pixels",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      }
+    }
+  }
+}

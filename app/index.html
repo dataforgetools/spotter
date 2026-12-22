@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotter</title>
+</head>
+<body>
+  <header>
+    <button id="open">Open files</button>
+    <button id="open-folder" title="Add every image and video in a folder">Add folder</button>
+    <button id="open-live" title="Add an RTSP or other network stream, or a webcam">Add stream…</button>
+    <label>Model <select id="model"></select></label>
+    <label id="find-wrap" title="What to look for, separated by commas. Scores are a rough match strength, so check the results." hidden>Look for <input id="find-text" type="text" placeholder="forklift, hard hat, red backpack" spellcheck="false" /></label>
+    <button id="import" title="Add an RT-DETR ONNX model of your own">Import…</button>
+    <button id="train" title="Make a model that finds your own things, from labelled pictures">Train…</button>
+    <label>Device
+      <select id="device">
+        <option value="gpu">GPU (DirectML)</option>
+        <option value="cpu">CPU</option>
+      </select>
+    </label>
+    <label id="rate-wrap" title="Video frames analysed per second of footage">Video sampling
+      <select id="rate">
+        <option value="1">1 fps</option>
+        <option value="2">2 fps</option>
+        <option value="5" selected>5 fps</option>
+        <option value="10">10 fps</option>
+        <option value="0">every frame</option>
+      </select>
+    </label>
+    <label title="Also look at the picture in overlapping tiles, to find small or distant objects. Several times slower.">Detail
+      <select id="slices">
+        <option value="0">normal</option>
+        <option value="2">fine</option>
+        <option value="3">finest</option>
+      </select>
+    </label>
+    <label class="row" title="Do not re-run the model while a video's picture does not change"><input type="checkbox" id="skip-still" /> Skip still</label>
+    <span class="grow"></span>
+    <button id="detect-all" disabled>Detect all</button>
+    <button id="detect" class="primary" disabled>Detect</button>
+    <button id="pause" hidden>Pause</button>
+    <button id="cancel" hidden>Cancel</button>
+  </header>
+
+  <main>
+    <aside id="queue-panel">
+      <h2>Files</h2>
+      <ul id="queue"></ul>
+      <h2>Project</h2>
+      <div class="exports">
+        <button id="project-open">Open…</button>
+        <button id="project-save">Save…</button>
+      </div>
+    </aside>
+
+    <section id="center">
+      <div id="stage">
+        <div id="empty">
+          <p>Drop images or videos here</p>
+          <p class="dim">or press Ctrl+O. Everything runs on this computer.</p>
+        </div>
+        <div id="view">
+          <img id="image" alt="" hidden />
+          <video id="video" preload="auto" hidden></video>
+          <canvas id="overlay"></canvas>
+        </div>
+      </div>
+      <div id="transport" hidden>
+        <button id="play">Play</button>
+        <button id="step-back" title="Previous analysed frame (←)">◀</button>
+        <button id="step-fwd" title="Next analysed frame (→)">▶</button>
+        <span id="clock">0:00 / 0:00</span>
+        <canvas id="timeline" title="Objects per analysed frame. Click to seek."></canvas>
+        <span class="range" title="Analyse only part of this video. Set the ends at the playhead.">
+          <button id="range-start">Start here</button>
+          <button id="range-end">End here</button>
+          <small id="range-text"></small>
+          <button id="range-clear" title="Analyse the whole video">×</button>
+        </span>
+        <label><input type="checkbox" id="mute" /> Mute</label>
+      </div>
+      <progress id="progress" max="1" value="0" hidden></progress>
+      <div id="status" role="status"></div>
+    </section>
+
+    <aside id="results-panel">
+      <h2>Filter</h2>
+      <label class="row">Confidence ≥ <output id="threshold-out">0.50</output></label>
+      <input type="range" id="threshold" min="0.1" max="0.95" step="0.01" value="0.5" />
+      <label class="row"><input type="checkbox" id="show-labels" checked /> Labels on boxes</label>
+      <label class="row" title="A corner panel with the number of each object. Included in exported pictures and video."><input type="checkbox" id="show-legend" /> Legend with counts</label>
+      <label class="row" title="Pixelate detected objects in exports instead of boxing them. Missed detections stay visible, so check the result."><input type="checkbox" id="blur" /> Blur objects in exports</label>
+
+      <h2>Classes</h2>
+      <div id="classes"></div>
+
+      <h2>Search</h2>
+      <div class="row">
+        <select id="find-class"><option value="">off</option></select>
+        <label>at least <input type="number" id="find-count" min="1" value="1" /></label>
+      </div>
+      <div id="find-results"></div>
+      <div id="find-actions" class="exports" hidden>
+        <button id="find-clips" title="Save each matching moment of this video as a clip">Save clips…</button>
+        <button id="find-copy" title="Copy the matching files into a folder">Copy files…</button>
+        <button id="find-move" title="Move the matching files into a folder">Move files…</button>
+      </div>
+
+      <h2>Edit boxes</h2>
+      <div class="row">
+        <select id="add-class"></select>
+        <button id="add-box" title="Click two opposite corners">Add box</button>
+      </div>
+
+      <h2>Zones and lines</h2>
+      <div class="exports">
+        <button id="draw-zone" title="Click the corners, then double-click to finish">Draw zone</button>
+        <button id="draw-line" title="Click two ends">Draw line</button>
+        <button id="clear-areas" hidden>Clear</button>
+      </div>
+      <div id="area-stats"></div>
+      <label class="row" title="Where objects have been in this video"><input type="checkbox" id="heatmap" /> Heatmap</label>
+
+      <h2 id="list-title">Objects</h2>
+      <ul id="detections"></ul>
+      <h2 id="elsewhere-title" hidden>Not in this frame</h2>
+      <ul id="elsewhere"></ul>
+
+      <h2>Export</h2>
+      <label class="row"><input type="checkbox" id="export-all" /> Every analysed file, into a folder</label>
+      <div class="exports">
+        <button id="export-media" disabled>Annotated file</button>
+        <button id="export-json" disabled>JSON</button>
+        <button id="export-csv" disabled>CSV</button>
+        <select id="dataset" title="Pictures and boxes for labelling or training, from every analysed file">
+          <option value="">Training data…</option>
+          <option value="yolo">YOLO</option>
+          <option value="coco">COCO</option>
+          <option value="voc">Pascal VOC</option>
+        </select>
+        <button id="licences" title="Licences of the software inside Spotter">Licences</button>
+      </div>
+    </aside>
+  </main>
+  <dialog id="live-dialog" class="small">
+    <form method="dialog">
+      <label>Address <input id="live-source" type="text" list="live-cameras" placeholder="rtsp://user:password@192.168.1.20:554/stream1" autocomplete="off" /></label>
+      <datalist id="live-cameras"></datalist>
+      <label class="row"><input type="checkbox" id="live-record" /> Record to a file</label>
+      <label class="row">Alert when at least <input type="number" id="live-count" min="1" value="1" /> <select id="live-class"><option value="">(no alert)</option></select></label>
+      <label class="row"><input type="checkbox" id="live-notify" /> Show a desktop notification</label>
+      <label title="The alert is posted here as JSON. Slack and Discord webhook addresses work.">Send to a webhook <input id="live-webhook" type="url" placeholder="https://… (optional)" autocomplete="off" /></label>
+      <div class="exports"><button value="start" class="primary">Watch now</button><button value="add">Add to list</button><button value="">Close</button></div>
+    </form>
+  </dialog>
+  <dialog id="train-dialog" class="small">
+    <form method="dialog">
+      <p>Teaches a new model from labelled pictures. To make them, detect your files (try “Find what you type”), correct the boxes, then use Export → Training data → COCO or YOLO.</p>
+      <label class="row">Training folder <button type="button" id="train-folder">Choose…</button></label>
+      <p id="train-folder-name">None chosen</p>
+      <label>Name the model <input id="train-name" type="text" maxlength="40" placeholder="Hard hats" autocomplete="off" /></label>
+      <p id="train-note"></p>
+      <div class="exports"><button value="start" class="primary">Train</button><button value="">Close</button></div>
+    </form>
+  </dialog>
+  <dialog id="licence-dialog">
+    <pre id="licence-text"></pre>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

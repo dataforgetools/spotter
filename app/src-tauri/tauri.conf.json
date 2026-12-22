@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Spotter",
+  "mainBinaryName": "spotter-app",
+  "version": "0.1.0",
+  "identifier": "local.spotter.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "windows": [{ "title": "Spotter", "width": 1280, "height": 800, "minWidth": 980, "minHeight": 600 }],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: asset: http://asset.localhost; media-src asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost",
+      "devCsp": null,
+      "assetProtocol": { "enable": true, "scope": [] }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "windows": { "nsis": { "compression": "zlib" } },
+    "resources": {
+      "runtime/*": "runtime/",
+      "bin/*": "bin/",
+      "trainer/spotter_train.py": "trainer/spotter_train.py",
+      "../../RT-DETR/rtdetrv2_pytorch/src": "trainer/src",
+      "../../RT-DETR/rtdetrv2_pytorch/configs": "trainer/configs",
+      "../../RT-DETR/rtdetrv2_pytorch/tools/export_onnx.py": "trainer/tools/export_onnx.py",
+      "../../licenses/*": "licenses/",
+      "../../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../../models/*.onnx": "models/",
+      "../../models/open/*": "models/open/"
+    },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"]
+  }
+}

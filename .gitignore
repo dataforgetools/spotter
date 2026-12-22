@@ -1,0 +1,16 @@
+secrets/
+weights/
+models/*.onnx
+models/open/
+.venv-export/
+RT-DETR/
+app/node_modules/
+app/dist/
+app/src-tauri/target/
+app/src-tauri/runtime/
+app/src-tauri/bin/
+app/src-tauri/gen/
+.claude/
+__pycache__/
+# private planning
+docs/CLOUD.md
